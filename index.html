@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Criando Hábitos</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        text-align: center;
+    }
+    h1 {
+        margin-bottom: 20px;
+    }
+    .dias-container {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+    }
+    .dia-btn {
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+        border: none;
+        background-color: #007bff;
+        color: white;
+        border-radius: 5px;
+        transition: background 0.3s;
+    }
+    .dia-btn:hover {
+        background-color: #0056b3;
+    }
+    #proposta {
+        display: none;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        background-color: #f9f9f9;
+        text-align: left;
+    }
+    input[type=text] {
+        width: 100%;
+        padding: 8px;
+        margin-bottom: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+    .habito-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+    .habito-item input[type=text] {
+        flex: 1;
+        margin: 0 10px;
+    }
+    .btn-remove {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+    .btn-remove:hover {
+        background-color: #a71d2a;
+    }
+    .btn-add {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        cursor: pointer;
+        border-radius: 4px;
+        margin-left: 10px;
+    }
+    .btn-add:hover {
+        background-color: #1e7e34;
+    }
+</style>
+</head>
+<body>
+    <h1>Criando Hábitos</h1>
+    <p>Clique em um dia para editar a proposta.</p>
+    <div class="dias-container">
+        <button class="dia-btn" onclick="mostrarProposta('Segunda-feira')">Segunda</button>
+        <button class="dia-btn" onclick="mostrarProposta('Terça-feira')">Terça</button>
+        <button class="dia-btn" onclick="mostrarProposta('Quarta-feira')">Quarta</button>
+        <button class="dia-btn" onclick="mostrarProposta('Quinta-feira')">Quinta</button>
+        <button class="dia-btn" onclick="mostrarProposta('Sexta-feira')">Sexta</button>
+        <button class="dia-btn" onclick="mostrarProposta('Sábado')">Sábado</button>
+        <button class="dia-btn" onclick="mostrarProposta('Domingo')">Domingo</button>
+    </div>
+
+    <div id="proposta">
+        <h2 id="titulo-dia"></h2>
+        <label>Objetivo:</label>
+        <input type="text" id="objetivo" onchange="salvarAlteracoes()">
+        <h3>Hábitos <button class="btn-add" onclick="adicionarHabito()">+</button></h3>
+        <div id="lista-habitos"></div>
+        <h3>Observações:</h3>
+        <input type="text" id="observacoes" onchange="salvarAlteracoes()">
+    </div>
+
+<script>
+    const propostas = JSON.parse(localStorage.getItem('propostas')) || {
+        'Segunda-feira': {
+            objetivo: 'Começar a semana com energia e foco.',
+            habitos: ['Acordar cedo', 'Exercício físico', 'Planejar a semana'],
+            observacoes: 'Evite distrações e mantenha a organização.'
+        },
+        'Terça-feira': {
+            objetivo: 'Manter ritmo e reforçar aprendizado.',
+            habitos: ['Meditação', 'Estudar 1 hora', 'Revisar metas'],
+            observacoes: 'Reserve tempo para descanso mental.'
+        },
+        'Quarta-feira': {
+            objetivo: 'Equilibrar produtividade e bem-estar.',
+            habitos: ['Exercício físico', 'Ler 30 minutos', 'Organizar tarefas'],
+            observacoes: 'Faça pausas curtas durante o trabalho.'
+        },
+        'Quinta-feira': {
+            objetivo: 'Aprimorar conhecimento e gratidão.',
+            habitos: ['Praticar gratidão', 'Estudar programação', 'Caminhada'],
+            observacoes: 'Anote aprendizados importantes.'
+        },
+        'Sexta-feira': {
+            objetivo: 'Finalizar pendências e aproveitar família.',
+            habitos: ['Revisão semanal', 'Exercício físico', 'Tempo com família'],
+            observacoes: 'Prepare-se para um fim de semana tranquilo.'
+        },
+        'Sábado': {
+            objetivo: 'Relaxar e cuidar do ambiente.',
+            habitos: ['Limpar a casa', 'Passeio ao ar livre', 'Ler um livro'],
+            observacoes: 'Evite excesso de telas.'
+        },
+        'Domingo': {
+            objetivo: 'Planejar a próxima semana e descansar.',
+            habitos: ['Planejar próxima semana', 'Relaxar', 'Assistir filme'],
+            observacoes: 'Durma cedo para começar bem a segunda.'
+        }
+    };
+
+    let diaAtual = '';
+
+    function mostrarProposta(dia) {
+        diaAtual = dia;
+        document.getElementById('titulo-dia').textContent = dia;
+        document.getElementById('objetivo').value = propostas[dia].objetivo;
+        document.getElementById('observacoes').value = propostas[dia].observacoes;
+        renderHabitos();
+        document.getElementById('proposta').style.display = 'block';
+    }
+
+    function renderHabitos() {
+        const lista = document.getElementById('lista-habitos');
+        lista.innerHTML = '';
+        propostas[diaAtual].habitos.forEach((h, index) => {
+            const div = document.createElement('div');
+            div.className = 'habito-item';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.onchange = () => {
+                input.style.textDecoration = checkbox.checked ? 'line-through' : 'none';
+            };
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = h;
+            input.onchange = () => {
+                propostas[diaAtual].habitos[index] = input.value;
+                salvarAlteracoes();
+            };
+
+            const btnRemove = document.createElement('button');
+            btnRemove.textContent = '-';
+            btnRemove.className = 'btn-remove';
+            btnRemove.onclick = () => {
+                propostas[diaAtual].habitos.splice(index, 1);
+                salvarAlteracoes();
+                renderHabitos();
+            };
+
+            div.appendChild(checkbox);
+            div.appendChild(input);
+            div.appendChild(btnRemove);
+            lista.appendChild(div);
+        });
+    }
+
+    function adicionarHabito() {
+        propostas[diaAtual].habitos.push('Novo hábito');
+        salvarAlteracoes();
+        renderHabitos();
+    }
+
+    function salvarAlteracoes() {
+        propostas[diaAtual].objetivo = document.getElementById('objetivo').value;
+        propostas[diaAtual].observacoes = document.getElementById('observacoes').value;
+        localStorage.setItem('propostas', JSON.stringify(propostas));
+    }
+</script>
+</body>
+</html>
